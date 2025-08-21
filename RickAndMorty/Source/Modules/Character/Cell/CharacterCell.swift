@@ -1,0 +1,122 @@
+//
+//  CharacterCell.swift
+//  RickAndMorty
+//
+//  Created by Rauan on 05.12.2021.
+//
+
+import UIKit
+
+final class CharacterCell: BaseUICollectionViewCell {
+    private let characterImageView: UIImageView = {
+        let image = UIImageView(frame: .zero)
+        image.translatesAutoresizingMaskIntoConstraints = false
+        image.contentMode = .scaleAspectFill
+        return image
+    }()
+    
+    private let detailView: UIView = {
+        let view = UIView()
+        view.backgroundColor = Colors.cardBackground
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+    
+    private let detailViewStatusImageView: UIImageView = {
+        let imageView = UIImageView(frame: .zero)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.image = Localize.Images.statusSymbol
+        return imageView
+    }()
+    
+    private let detailViewStatusLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.textColor = Colors.secondaryText
+        label.lineBreakMode = .byTruncatingTail
+        label.adjustsFontSizeToFitWidth = true
+        label.font = Font.defaultFont(ofSize: Font.Size.eleven, weight: .regular)
+        
+        var paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineHeightMultiple = 0.99
+        
+        label.attributedText = NSMutableAttributedString(string: "", attributes: [.kern: 0.07, .paragraphStyle: paragraphStyle])
+        
+        return label
+    }()
+    
+    private let detailViewNameLabel: TopAlignedLabel = {
+        let label = TopAlignedLabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.textColor = Colors.primaryText
+        label.font = Font.defaultFont(ofSize: Font.Size.seventeen, weight: .bold)
+        label.adjustsFontSizeToFitWidth = true
+        
+        var paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineHeightMultiple = 0.90
+
+        label.attributedText = NSMutableAttributedString(string: "", attributes: [.kern: -0.41, NSAttributedString.Key.paragraphStyle: paragraphStyle])
+        label.numberOfLines = 0
+        return label
+    }()
+    
+    override func setupView() {
+        [characterImageView, detailView].forEach { contentView.addSubview($0) }
+        [detailViewStatusImageView, detailViewStatusLabel, detailViewNameLabel].forEach { detailView.addSubview($0) }
+        setupUI()
+        cornerRadius = CharacterConstants.Layout.cornerRadius
+    }
+    
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            updateColorsForCurrentTheme()
+        }
+    }
+    
+    private func updateColorsForCurrentTheme() {
+        detailView.backgroundColor = Colors.cardBackground
+        detailViewStatusLabel.textColor = Colors.secondaryText
+        detailViewNameLabel.textColor = Colors.primaryText
+    }
+}
+    //MARK: - UI
+extension CharacterCell {
+    private func setupUI() {
+        NSLayoutConstraint.activate([
+            characterImageView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            characterImageView.topAnchor.constraint(equalTo: topAnchor),
+            characterImageView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            characterImageView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -79),
+            
+            detailView.topAnchor.constraint(equalTo: characterImageView.bottomAnchor),
+            detailView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            detailView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            detailView.bottomAnchor.constraint(equalTo: bottomAnchor),
+        
+            detailViewStatusImageView.topAnchor.constraint(equalTo: detailView.topAnchor, constant: 12),
+            detailViewStatusImageView.leadingAnchor.constraint(equalTo: detailView.leadingAnchor, constant: 12),
+            detailViewStatusImageView.heightAnchor.constraint(equalToConstant: 13),
+            detailViewStatusImageView.widthAnchor.constraint(equalToConstant: 13),
+            
+            detailViewStatusLabel.leadingAnchor.constraint(equalTo: detailViewStatusImageView.trailingAnchor, constant: 6),
+            detailViewStatusLabel.topAnchor.constraint(equalTo: detailView.topAnchor, constant: 12),
+            detailViewStatusLabel.heightAnchor.constraint(equalToConstant: 13),
+            detailViewStatusLabel.trailingAnchor.constraint(equalTo: detailView.trailingAnchor, constant: -12),
+            
+            detailViewNameLabel.topAnchor.constraint(equalTo: detailViewStatusImageView.bottomAnchor, constant: 6),
+            detailViewNameLabel.leadingAnchor.constraint(equalTo: detailView.leadingAnchor, constant: 12),
+            detailViewNameLabel.trailingAnchor.constraint(equalTo: detailView.trailingAnchor, constant: -12),
+            detailViewNameLabel.heightAnchor.constraint(equalToConstant: 42)
+                        
+        ])
+    }
+    //MARK: - Update with ViewModel
+    func update(with viewModel: CharacterViewModel, isOffline: Bool) {
+        detailViewNameLabel.text = viewModel.name
+        characterImageView.setImage(with: URL(string: viewModel.imageURL), isOffline: isOffline)
+        detailViewStatusImageView.tintColor = viewModel.status == "Alive" ? .green : (viewModel.status == "Dead" ? .red : .gray)
+        detailViewStatusLabel.text = "\(viewModel.status) - \(viewModel.species)"
+    }
+}
